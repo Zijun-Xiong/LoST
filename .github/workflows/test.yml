@@ -1,0 +1,40 @@
+name: LoST experiment checks
+on: [push, pull_request]
+jobs:
+  task:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - folder: reasoning
+            python: "3.10"
+            torch: "torch==2.4.1"
+            smoke: python smoke.py
+          - folder: image_classification
+            python: "3.9"
+            torch: "torch==2.4.0 torchvision==0.19.0"
+            smoke: python -m goat.smoke
+          - folder: code_generation
+            python: "3.10"
+            torch: "torch==2.4.0"
+            smoke: python smoke.py
+    defaults:
+      run:
+        working-directory: ${{ matrix.folder }}
+    env:
+      OMP_NUM_THREADS: "1"
+      HF_HUB_OFFLINE: "1"
+      TOKENIZERS_PARALLELISM: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Check experiment launch scripts
+        run: find . -type f -name '*.sh' -print0 | xargs -0 -r -n1 bash -n
+      - run: python -m pip install ${{ matrix.torch }} --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pip check
+      - run: ${{ matrix.smoke }}
+      - run: python ../tests/check_indices.py ${{ matrix.folder }}

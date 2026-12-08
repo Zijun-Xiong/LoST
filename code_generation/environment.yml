@@ -1,0 +1,20 @@
+name: lost-code
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip=24.2
+  - pytorch=2.4.0
+  - torchvision=0.19.0
+  - pytorch-cuda=12.1
+  - nvidia/label/cuda-12.1.0::cuda-toolkit=12.1.0
+  - pip:
+      - -r requirements.txt
+      - deepspeed==0.15.4
+      - evalplus==0.3.1
+      - vllm==0.6.2
+      - tqdm
+      - attrdict
+      - fraction
